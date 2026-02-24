@@ -1,0 +1,101 @@
+###############################################################################
+# Example Terraform Variables — Copy to terraform.tfvars and fill in values
+#
+#   cp terraform.tfvars.example terraform.tfvars
+#
+# NEVER commit terraform.tfvars to git — it contains secrets!
+###############################################################################
+
+# ─── Cloudflare Authentication ───────────────────────────────────────────────
+# Get your API token: https://dash.cloudflare.com/profile/api-tokens
+# Recommended permissions: Zone:Read, DNS:Edit, Firewall:Edit, SSL:Edit
+
+cloudflare_api_token  = "YOUR_CLOUDFLARE_API_TOKEN_HERE"
+cloudflare_account_id = "YOUR_ACCOUNT_ID_HERE"
+cloudflare_zone_id    = "YOUR_ZONE_ID_FOR_UMAKANT_US"
+
+# ─── Domain & Environment ────────────────────────────────────────────────────
+
+domain      = "umakant.us"
+environment = "dev"
+admin_email = "umakants.mail@gmail.com"
+
+# ─── Module Toggles ──────────────────────────────────────────────────────────
+
+enable_dns           = true
+enable_ssl           = true
+enable_firewall      = true
+enable_waf           = true
+enable_page_rules    = true
+enable_workers       = false    # Enable when you have worker scripts
+enable_zero_trust    = false    # Enable for tunnel/gateway setup
+enable_load_balancer = false    # Enable when you have origin pools
+enable_rate_limiting = true
+enable_access        = false    # Enable for access applications
+
+# ─── DNS Records ─────────────────────────────────────────────────────────────
+# Add your DNS records here
+
+dns_records = [
+  {
+    name    = "umakant.us"
+    type    = "A"
+    value   = "192.0.2.1"       # Replace with your server IP
+    proxied = true
+  },
+  {
+    name    = "www"
+    type    = "CNAME"
+    value   = "umakant.us"
+    proxied = true
+  },
+  {
+    name    = "api"
+    type    = "A"
+    value   = "192.0.2.2"       # Replace with your API server IP
+    proxied = true
+  },
+  {
+    name    = "mail"
+    type    = "MX"
+    value   = "aspmx.l.google.com"
+    proxied = false
+    ttl     = 3600
+  },
+  {
+    name    = "dev"
+    type    = "CNAME"
+    value   = "umakant.us"
+    proxied = true
+  },
+  {
+    name    = "staging"
+    type    = "CNAME"
+    value   = "umakant.us"
+    proxied = true
+  }
+]
+
+# ─── SSL/TLS ─────────────────────────────────────────────────────────────────
+
+ssl_mode        = "strict"      # Options: off, flexible, full, strict
+min_tls_version = "1.2"
+
+# ─── Firewall ────────────────────────────────────────────────────────────────
+
+blocked_countries = ["CN", "RU", "KP"]    # Block by country code
+allowed_ips       = ["YOUR_HOME_IP/32"]   # Always-allow list
+
+# ─── Rate Limiting ───────────────────────────────────────────────────────────
+
+rate_limit_threshold = 100      # Requests per period
+rate_limit_period    = 60       # Period in seconds
+
+# ─── Zero Trust (enable when ready) ──────────────────────────────────────────
+
+tunnel_name   = "umakant-us-tunnel"
+tunnel_secret = ""              # Base64 encoded secret (generate with: head -c 32 /dev/urandom | base64)
+
+# ─── AWS Region (for state backend) ──────────────────────────────────────────
+
+aws_region = "us-east-1"
